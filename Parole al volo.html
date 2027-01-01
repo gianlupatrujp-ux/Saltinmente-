@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Parole al volo</title>
+<meta name="claude:search" content="Gioco di parole in italiano da fare con carta e penna, in stile Saltinmente o nomi cose città. Il telefono tira il dado delle lettere, mostra 12 categorie, tiene il tempo e segna i punti su tre giri. Un codice stanza dà a tutti i telefoni le stesse schede e le stesse lettere. Dado giallo su rosso e foglio di quaderno.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#cf2e1e,#8f1d12);--sun:#ffcf33;--ink:light-dark(#1d1a33,#f6f2ea);--bg:light-dark(#fff,#1e1b36);--grid:light-dark(#dfe9fb,#2a2748);--line:light-dark(#8f8ca6,#77739a);--soft:light-dark(#54506e,#bcb8d4);--hot:light-dark(#cf2e1e,#ff8d7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--red);color:var(--ink);font:17px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:100px}
+h1,h2,.big{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:26px;text-align:center}h3{font-size:18px;font-weight:800;margin:22px 0 8px}
+.w{max-width:560px;margin:auto;padding-inline:16px}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);padding:6px 14px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);opacity:1}
+.main{background:var(--sun);color:#1d1a33;border-color:#1d1a33;font:400 22px "Lilita One","Arial Black",sans-serif}
+.wide{width:100%}
+:focus-visible{outline:3px solid #3b7cff;outline-offset:2px}
+input{font-size:16px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:4px 10px;width:100%}
+.card{background:var(--bg);border-radius:20px;padding:22px 18px;margin-bottom:16px}
+.card p{margin:8px 0 14px}.mid{text-align:center}.small{font-size:15px;color:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{color:#fff;padding-block:16px 14px;text-align:center}
+header h1{font-size:34px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#0003;border-radius:14px;padding:4px;margin-top:12px}
+nav button{border:0;background:none;color:#fff;padding:0;min-height:44px;border-radius:10px;font-size:16px}
+nav button[aria-pressed=true]{background:#fff;color:#1d1a33}
+.run header{display:none}
+</style>
+<header><div class="w"><h1>Parole al volo</h1>
+<nav id="nav" aria-label="Sezioni"><button data-v="gioca">Gioca</button><button data-v="stanza">Stanza</button><button data-v="punti">Punti</button><button data-v="altro">Altro</button></nav>
+</div></header>
+
+<style>
+#hero{color:#fff;background:var(--red);text-align:center;padding-bottom:16px}
+#hero .w{display:grid;justify-items:center}
+#giro{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:800}
+#giro i{width:12px;height:12px;border-radius:50%;border:2px solid #fff}#giro i.on{background:var(--sun);border-color:var(--sun)}
+#die{border:0;background:none;padding:0;width:min(58vw,224px);border-radius:50%;margin-top:8px}#die:disabled{opacity:1}
+#die svg{display:block;width:100%}
+#d20{transform-origin:120px 120px}.roll #d20{animation:r .9s cubic-bezier(.2,.7,.3,1)}
+@keyframes r{from{transform:rotate(-540deg) scale(.7)}to{transform:none}}
+#time{font-size:58px;font-variant-numeric:tabular-nums;margin-top:2px}
+#msg{margin:4px 0 0;font-weight:600;line-height:1.3;max-width:34ch}
+.run #hero{position:sticky;top:0;z-index:4;padding-block:8px}
+.run #hero .w{grid-template-columns:112px auto;justify-content:center;align-items:center;column-gap:22px}
+.run #giro,.run #msg{display:none}.run #die{width:112px;margin:0}.run #time{font-size:76px;margin:0}
+.run .sheet h2{display:none}
+.last #time{color:var(--sun)}
+.sheet{background:linear-gradient(90deg,transparent 47px,var(--hot) 47px 49px,transparent 49px),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--bg);border-radius:14px;overflow:hidden}
+.sheet h2{height:72px;display:grid;place-items:center;padding-inline:56px;background:var(--bg);border-bottom:2px solid var(--line)}
+#cats{list-style:none;margin:0;padding:0}
+#cats li{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;height:48px;border-bottom:1px solid var(--line);font-weight:600;line-height:19px;font-size:17px}
+#cats li:last-child{border:0}
+#cats b{font:400 20px/1 "Lilita One","Arial Black",sans-serif;color:var(--hot);text-align:center}
+#cats span{padding-left:12px}
+#cats button{border:0;background:none;padding:0;width:48px;color:var(--soft)}
+#cats svg{width:19px;height:19px;display:block;margin:auto}
+#foot{color:#fff;text-align:center;margin:12px 0}
+</style>
+<main id="v-gioca">
+<div id="hero"><div class="w">
+<div id="giro"></div>
+<button id="die"><svg viewBox="0 0 240 240" aria-hidden="true">
+<circle cx="120" cy="120" r="111" fill="none" stroke="#0003" stroke-width="12"/>
+<circle id="ring" cx="120" cy="120" r="111" fill="none" stroke="#ffcf33" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 120 120)"/>
+<g id="d20"><g transform="translate(28 28) scale(.92)">
+<path d="M100 5 184 52 184 148 100 195 16 148 16 52Z" fill="#e0a300"/>
+<path d="M100 5 184 52 100 28Z M100 5 16 52 100 28Z" fill="#ffe588"/>
+<path d="M100 28 16 52 34 142Z" fill="#ffdc63"/><path d="M100 28 184 52 166 142Z" fill="#f3b91a"/>
+<path d="M16 52 34 142 16 148Z" fill="#f3b91a"/><path d="M184 52 166 142 184 148Z" fill="#d99c00"/>
+<path d="M34 142 166 142 100 195Z" fill="#cf9200"/><path d="M34 142 16 148 100 195Z" fill="#dda10a"/><path d="M166 142 184 148 100 195Z" fill="#b87f00"/>
+<path d="M100 28 34 142 166 142Z" fill="#ffcf33"/>
+<text id="let" x="100" y="133" text-anchor="middle" font-size="80" font-family="Lilita One,Arial Black,sans-serif" fill="#1d1a33">?</text></g></g></svg></button>
+<div id="time" class="big" role="timer">3:00</div>
+<p id="msg" aria-live="polite"></p>
+</div></div>
+<div class="w"><section class="sheet"><h2>La scheda</h2><ol id="cats"></ol></section>
+<p id="foot"></p><button id="new" class="wide">Cambia tutta la scheda</button></div>
+</main>
+
+<style>
+#rc{font-size:54px;letter-spacing:.08em;text-align:center;margin:12px 0;font-variant-numeric:tabular-nums}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;margin-top:16px}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--sun);color:#1d1a33;display:grid;place-items:center;font:400 20px "Lilita One","Arial Black",sans-serif}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#jc{text-align:center;font-size:26px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+#jc::placeholder{font-weight:400;opacity:.5}
+</style>
+<main id="v-stanza" class="w" hidden>
+<div id="out">
+<section class="card mid"><h2>Crea una stanza</h2><p>Lo fa una persona sola, poi dice il codice agli altri.</p><button id="mk" class="main wide">Crea stanza</button></section>
+<section class="card mid"><h2>Entra in una stanza</h2><p>Scrivi il codice che ti hanno dato.</p>
+<form id="join"><input id="jc" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="M3K7T" aria-label="Codice stanza"><button class="wide">Entra</button></form></section>
+</div>
+<section id="in" class="card mid" hidden><h2>Siete in stanza</h2>
+<div id="rc" class="big"></div>
+<button id="cp" class="main wide">Copia il codice</button>
+<p id="chk"></p>
+<h3 id="rn"></h3><div class="two"><button id="prev">Giro prima</button><button id="nxt">Giro dopo</button></div>
+<p class="small">Usali solo se sei entrato tardi o se un telefono è rimasto indietro.</p>
+<button id="exit" class="wide">Esci dalla stanza</button></section>
+<p id="jmsg" class="mid" style="color:#fff;font-weight:800" aria-live="polite"></p>
+<section class="card"><h2>Come funziona</h2>
+<ol class="steps">
+<li><div><b>Aprite tutti il gioco.</b> Ognuno sul proprio telefono, dal link o dal file ricevuto da chi organizza.</div></li>
+<li><div><b>Uno crea la stanza.</b> Sceglie prima categorie e durata in Altro, poi tocca "Crea stanza" e legge il codice a voce.</div></li>
+<li><div><b>Gli altri entrano.</b> Scrivono il codice di 5 caratteri e toccano "Entra".</div></li>
+<li><div><b>Controllate.</b> Sotto il codice c'è la prima categoria: dev'essere uguale per tutti.</div></li>
+<li><div><b>Tirate il dado.</b> Ognuno sul suo telefono: esce a tutti la stessa lettera.</div></li>
+<li><div><b>Tre, due, uno, via!</b> Contate a voce e toccate "Via!" insieme, così il tempo finisce per tutti nello stesso momento.</div></li>
+<li><div><b>Segnate i punti su un telefono solo</b>, poi toccate tutti "Vai al giro 2".</div></li>
+</ol>
+<p class="small">I telefoni non sono collegati tra loro: è il codice a creare le stesse schede. Per questo pausa e punti restano sul telefono di chi li tocca.</p></section>
+</main>
+
+<style>
+.pl{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,40px) 38px 24px;gap:4px;align-items:center;margin-bottom:8px}
+.pl input{padding-inline:7px}.pl input[type=number]{padding-inline:2px}.pl input[type=number]{text-align:center;appearance:textfield;-moz-appearance:textfield}
+.pl input::-webkit-inner-spin-button{display:none}
+.pl .tot{font:400 24px/40px "Lilita One","Arial Black",sans-serif;text-align:center}
+.pl button{border:0;background:none;padding:0;font-size:22px;color:var(--soft)}
+.ph{font-size:14px;color:var(--soft);font-weight:800;text-align:center;margin:0 0 4px}.ph :first-child{text-align:left}
+.pl.win .tot{background:var(--sun);color:#1d1a33;border-radius:10px}
+.val{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 20px;text-align:center;font-size:15px;line-height:1.25}
+.val b{display:block;font:400 34px/1.1 "Lilita One","Arial Black",sans-serif;color:var(--hot)}
+</style>
+<main id="v-punti" class="w" hidden><section class="card"><h2>Punti</h2>
+<div class="val"><div><b>2</b>giusta e solo tua</div><div><b>1</b>giusta ma uguale ad altri</div><div><b>0</b>sbagliata o vuota</div></div>
+<div class="pl ph"><span>Nome</span><span>1°</span><span>2°</span><span>3°</span><span>Tot</span><span></span></div>
+<div id="pls"></div><button id="addp" class="wide">Aggiungi giocatore</button></section></main>
+
+<style>
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg button{padding-inline:4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#mine{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+label{display:flex;gap:12px;align-items:center;min-height:48px}label input{width:24px;min-height:24px;height:24px;flex:none;accent-color:#cf2e1e}
+</style>
+<main id="v-altro" class="w" hidden>
+<section class="card"><h2>Impostazioni</h2>
+<p id="lockmsg" class="mid small">Sei in una stanza: categorie, durata e lettere le decide il codice.</p>
+<h3>Categorie</h3><div class="seg" id="mode"></div>
+<h3>Durata del giro</h3><div class="seg" id="dur"></div>
+<h3>Altro</h3>
+<label><input type="checkbox" id="hard">Anche le lettere difficili: H, J, K, Q, W, Z</label>
+<label><input type="checkbox" id="snd">Suono negli ultimi 10 secondi</label></section>
+<section class="card"><h2>Le vostre categorie</h2>
+<p class="mid">Entrano nelle prossime schede, fino a tre per volta. Nelle stanze non compaiono.</p>
+<form id="addc" class="row"><input id="newc" maxlength="60" placeholder="Es. Cose che dice la nonna" aria-label="Nuova categoria"><button>Aggiungi</button></form><div id="mine"></div></section>
+<section class="card"><h2>Come si gioca</h2><ol class="steps">
+<li><div>Ognuno prende un foglio e scrive i numeri da 1 a 12.</div></li>
+<li><div>Si tira il dado: le risposte iniziano tutte con quella lettera. Gli articoli non contano, quindi "la mela" vale per la M.</div></li>
+<li><div>Al via si scrive una risposta per categoria. Allo scadere, penne giù.</div></li>
+<li><div>Si leggono le risposte: 2 punti se è giusta e solo tua, 1 se è giusta ma uguale ad altri, 0 se è sbagliata o manca.</div></li>
+<li><div>Risposta dubbia? Si vota. In caso di parità non conta il voto di chi l'ha scritta.</div></li>
+<li><div>Dopo tre giri vince chi ha più punti.</div></li></ol></section>
+</main>
+
+<style>
+#dock{position:fixed;inset:auto 0 0;background:var(--bg);padding-block:12px;z-index:5;border-top:2px solid var(--ink)}
+#dock .w{display:flex;gap:10px}#go{flex:1;min-height:56px;font-size:24px}#alt{min-height:56px}
+</style>
+<div id="dock"><div class="w"><button id="alt"></button><button id="go" class="main"></button></div></div>
+
+<script>
+{
+const P={
+f:["Animale","Frutta o verdura","Città italiana","Nazione","Mestiere","Nome di donna","Nome di uomo","Cosa che si trova in cucina","Cosa che si trova in bagno","Capo di abbigliamento","Sport","Strumento musicale","Piatto tipico","Dolce","Bevanda","Film","Cantante o gruppo","Canzone","Personaggio dei cartoni","Marca famosa","Parte del corpo","Oggetto nello zaino di scuola","Mezzo di trasporto","Fiore o pianta","Gusto di gelato","Ingrediente per la pizza","Cosa fredda","Cosa rotonda","Cosa rossa","Cosa che fa rumore","Gioco da bambini","Serie TV","Attore o attrice","Calciatore","Negozio","Cosa che si porta al mare","Cosa che si porta in montagna","Animale che vive nell'acqua","Insetto o animaletto","Materia di scuola","Cosa che si trova in garage","Formaggio o salume","Libro o fumetto","Cosa di legno","Cosa che vola","Personaggio storico","Mare, lago o fiume","Cosa che si trova in frigorifero","Videogioco","Cosa di plastica","Uccello","Animale della fattoria","Animale della savana","Razza di cane","Capitale","Città straniera","Regione o provincia","Isola","Monumento famoso","Montagna o vulcano","Squadra sportiva","Sportivo famoso, calcio escluso","Marca di auto o moto","Marca di vestiti","Marca di cibo","Elettrodomestico","Mobile","Attrezzo da lavoro","Giocattolo","Gioco da tavolo o di carte","Programma televisivo","Conduttore o conduttrice TV","Cattivo di un film o di un cartone","Personaggio di un libro","Scrittore o scrittrice","Pittore o scultore","Supereroe o supereroina","Personaggio delle fiabe","Tipo di pasta","Sugo o condimento","Spezia o erba aromatica","Pesce o frutto di mare","Cocktail o alcolico","Cosa che si mangia a colazione","Snack o merendina","Cosa che si trova in camera da letto","Cosa che si trova in salotto","Cosa che si trova in ufficio","Cosa che si trova in ospedale","Cosa che si trova al parco","Cosa che si trova in macchina","Cosa che si trova al supermercato","Accessorio o gioiello","Tipo di scarpa o calzatura","Cosa verde","Cosa bianca","Cosa gialla","Cosa di metallo","Cosa di vetro","Cosa dolce","Cosa morbida","Cognome italiano"],
+c:["Cosa che si perde sempre","Cosa che si compra e non si usa mai","Cosa che non presteresti","Motivo per arrivare in ritardo","Cosa più grande di una casa","Cosa più piccola di un'unghia","Cosa che si fa di nascosto","Cosa che si rompe facilmente","Cosa che peggiora con la pioggia","Cosa che si trova sotto il divano","Cosa che si fa in coda","Regalo da fare alla mamma","Cosa da portare su un'isola deserta","Nome adatto a un gatto","Nome adatto a un pirata","Cosa che si conta","Cosa che non si dice al primo appuntamento","Cosa che costa troppo","Cosa che puzza","Cosa che profuma","Motivo per chiamare l'idraulico","Cosa che si vede dal treno","Cosa appiccicosa","Cosa che si fa la domenica","Cosa che fa paura al buio","Parola di tre sillabe","Cosa che non esisteva cent'anni fa","Cosa che si tiene in tasca","Cosa che si fa con una mano sola","Cosa che si trova in aeroporto","Cosa che si piega","Cosa che si accende","Motivo per festeggiare","Cosa che si fa davanti allo specchio","Cosa che cade","Cosa che sa fare un bambino e non un adulto","Cosa da mettere in una valigia","Cosa che si sente in un condominio","Cosa che si impara tardi","Cosa che piace ai cani","Parola straniera usata in italiano","Cosa che si trova in un castello","Cosa che si regala a Natale","Superpotere","Cosa che si trova nello spazio","Cosa che si apre e si chiude","Cosa che ha le ruote","Cosa che ha i denti ma non morde","Cosa che si può riempire","Cosa che si appende","Cosa che si taglia","Cosa che si lancia","Cosa che si colleziona","Cosa che si presta e non torna più","Cosa che si dimentica a casa","Cosa che si fa prima di dormire","Cosa che si fa appena svegli","Cosa che si fa in vacanza","Cosa che si fa a Capodanno","Cosa che si fa quando manca la corrente","Cosa che si fa in due","Cosa che si fa a occhi chiusi","Cosa che fa piangere","Cosa che fa venire sonno","Cosa che fa arrabbiare","Cosa che fa ingrassare","Cosa che mette allegria","Cosa che si trova in un cassetto disordinato","Cosa che si trova in soffitta","Cosa che si trova in un circo","Cosa che si trova su una nave","Cosa che si trova sottoterra","Cosa che si trova in un mercatino dell'usato","Cosa che si vede guardando in alto","Cosa che si vede in un centro commerciale","Cosa che migliora con il tempo","Cosa che dura pochissimo","Cosa che pesa più di un elefante","Cosa che si usa una volta sola","Cosa che si usa ogni giorno","Cosa che funziona a pile","Cosa che si scioglie","Cosa che brucia","Cosa che gira","Cosa pericolosa","Cosa invisibile","Cosa che non si può comprare","Cosa che si compra in farmacia","Cosa che si chiede ai vicini","Cosa che si promette e non si mantiene","Motivo per cambiare casa","Motivo per svegliarsi presto","Qualità di un buon amico","Difetto insopportabile","Aggettivo per descrivere chi ti sta accanto","Verbo che si usa in cucina","Nome adatto a un cane","Nome adatto a una barca","Cosa che hanno i ricchi","Cosa che si trova nella tana di un drago"],
+a:["Scusa per non andare a una cena","Nome per una band di scarsi","Cosa da non dire alla suocera","Titolo di un film inventato","Gusto di gelato disgustoso","Insulto che si può dire ai bambini","Cosa che non vorresti trovare nel panino","Nome di un profumo orrendo","Peggior regalo di compleanno","Cosa da urlare in biblioteca","Cosa che il gatto pensa di te","Talento inutile","Motivo per essere cacciati da un ristorante","Lavoro che non vorresti fare","Cosa da non cercare su internet al lavoro","Cosa che direbbe un alieno a Milano","Ingrediente che rovina la carbonara","Nome di una malattia inventata","Cosa da non fare a un matrimonio","Cosa che dicono sempre gli zii","Nome per un wrestler","Cosa da non mettere in lavatrice","Cosa che si trova nella borsa di una strega","Motivo per litigare in macchina","Cosa da non dire al capo","Soprannome ridicolo","Cosa che faresti se fossi invisibile","Nuovo sport olimpico assurdo","Peggior nome per un ristorante","Cosa da non indossare in palestra","Reality show inventato","Cosa che fa un vampiro in vacanza","Frase da baci di cioccolato, prima parola","Legge assurda: vietato…","Cosa da non portare in aereo","Cosa che rovina una foto di gruppo","Messaggio da non mandare alle tre di notte","Cosa che non vorresti sentire dal dentista","Nome di un pianeta inventato","Passatempo di un fantasma","Scusa per non aver fatto i compiti","Scusa per non rispondere al telefono","Scusa per lasciare qualcuno","Cosa da non dire a un vigile","Cosa da non dire a un funerale","Cosa da non dire durante un colloquio","Cosa che non vorresti sentire dal pilota","Cosa che non vorresti sentire dal parrucchiere","Cosa che non vorresti trovare nel letto","Cosa che non vorresti trovare in piscina","Cosa da non regalare alla fidanzata o al fidanzato","Cosa da non mettere sulla pizza","Cosa da non fare in ascensore","Cosa da non fare durante una videochiamata","Cosa da non tatuarsi","Cosa da non usare come carta igienica","Nome di un cattivo dei fumetti inventato","Nome di un medicinale inventato","Nome di un ballo di gruppo inventato","Nome di un partito inventato","Nome ridicolo per una squadra di calcetto","Nome da non dare a un figlio","Parolaccia inventata","Superpotere inutile","App che nessuno scaricherebbe","Corso universitario assurdo","Museo che nessuno visiterebbe","Festa nazionale da inventare","Nuovo comandamento per i coinquilini","Titolo di un libro noiosissimo","Titolo di una canzone neomelodica inventata","Cosa che direbbe il tuo frigorifero","Cosa che direbbe un piccione","Cosa che pensa il pesce rosso","Cosa che fa Babbo Natale ad agosto","Cosa che fa la Befana il 7 gennaio","Cosa che fa un pirata in pensione","Cosa che ruberebbe un ladro imbranato","Cosa che si urla quando si pesta un mattoncino","Cosa che fa il nonno con lo smartphone","Arma inutile in un'apocalisse zombie","Cosa da salvare in un'apocalisse zombie","Piatto che servirebbero all'inferno","Motivo assurdo per chiamare i pompieri","Oggetto con cui suonare in una band di casalinghi","Peggior posto per un primo appuntamento","Peggior posto dove addormentarsi","Complimento che sembra un insulto"]},
+MODES=[["F","Facili",[12,0,0]],["M","Miste",[5,4,3]],["R","Da ridere",[2,4,6]]],HARD={F:"G",M:"N",R:"S"},
+ALF="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",EASY="ABCDEFGILMNOPRSTUV",KEY="parole-al-volo-1",
+$=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0],shuf=(a,r=Math.random)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={mode:"M",dur:180,hard:false,snd:true,mine:[],players:[{n:"",p:["","",""]},{n:"",p:["","",""]}],room:"",n:0,round:1,cats:[],letter:"",used:[],seen:[],phase:"roll",left:180,end:0},view="gioca",rolling=false,ac,lock,last=-1,undo=null;
+
+// Il codice stanza contiene tipo, durata e seme: stesso codice e stesso giro = stessa scheda e stessa lettera
+function room(code,n){
+  const m=MODES.find(x=>x[0]===code[0]||HARD[x[0]]===code[0]),d=+code[1];
+  if(!m||code.length!==5||!(d>=1&&d<=3)||[...code.slice(2)].some(c=>!ALF.includes(c)))return null;
+  const hard=m[0]!==code[0];
+  let h=2166136261;for(const c of code)h=Math.imul(h^c.charCodeAt(0),16777619);
+  const r=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const L=shuf(EASY+(hard?"HJKQWZ":""),r),cats=["f","c","a"].flatMap((k,i)=>{const a=shuf(P[k],r),q=m[2][i];return Array.from({length:q},(_,j)=>a[(n*q+j)%a.length])});
+  let o=shuf(cats.keys(),r);for(let i=0;i<n%12;i++)o.push(o.shift());
+  return{mode:m[0],hard,dur:d*60,letter:L[n%L.length],cats:o.map(i=>cats[i])};
+}
+function deal(){
+  if(S.room){S.cats=room(S.room,S.n).cats;return}
+  const q=MODES.find(m=>m[0]===S.mode)[2];
+  let c=["f","c","a"].flatMap((k,i)=>{const a=shuf(P[k]);return[...a.filter(x=>!S.seen.includes(x)),...a.filter(x=>S.seen.includes(x))].slice(0,q[i])});
+  c=shuf(c);shuf(S.mine).slice(0,3).forEach((x,i)=>c[i]=x);S.cats=shuf(c);note();
+}
+function note(){S.seen=[...new Set([...S.cats,...S.seen])].slice(0,72)}
+function enter(code){
+  const r=room(code,0);if(!r)return false;
+  Object.assign(S,{room:code,n:0,round:1,mode:r.mode,hard:r.hard,dur:r.dur,left:r.dur,letter:"",used:[],phase:"roll"});undo=null;deal();return true;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function beep(f,d){if(!S.snd||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function wake(on){try{if(on)navigator.wakeLock?.request("screen").then(l=>lock=l,()=>{});else{lock?.release();lock=null}}catch(e){}}
+function show(v){view=v;draw();scrollTo(0,0)}
+
+function roll(){
+  if(rolling||!(S.phase==="roll"||S.phase==="ready"&&!S.room))return;
+  undo=null;
+  const all=[...EASY+(S.hard?"HJKQWZ":"")],free=all.filter(l=>!S.used.includes(l)&&l!==S.letter),L=S.room?room(S.room,S.n).letter:pick(free.length?free:all);
+  let t;const done=()=>{clearInterval(t);rolling=false;$("die").classList.remove("roll");S.letter=L;S.phase="ready";draw()};
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return done();
+  rolling=true;draw();$("die").classList.add("roll");
+  t=setInterval(()=>$("let").textContent=pick(all),70);setTimeout(done,900);
+}
+function start(){
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(S.phase==="ready"){S.left=S.dur;S.used.push(S.letter)}
+  S.end=Date.now()+S.left*1000;S.phase="run";last=-1;wake(true);show("gioca");
+}
+function finish(){S.phase="done";S.left=0;wake(false);beep(220,1.2);try{navigator.vibrate?.([300,100,300])}catch(e){}show("gioca")}
+function next(){
+  undo=null;
+  if(S.round===3){undo=JSON.stringify(S);S.round=1;S.used=[];S.players.forEach(p=>p.p=["","",""]);drawP()}
+  else S.round++;
+  S.n++;S.letter="";S.phase="roll";S.left=S.dur;deal();show("gioca");
+}
+function clock(){
+  const s=Math.max(0,Math.ceil(S.left));
+  $("time").textContent=(s/60|0)+":"+String(s%60).padStart(2,"0");
+  const f=Math.max(0,Math.min(100,100*S.left/S.dur));$("ring").setAttribute("stroke-dasharray",f+" 100");$("ring").style.opacity=f?1:0;
+  document.body.classList.toggle("last",S.phase==="run"&&s<=10);
+}
+const tot=p=>p.p.reduce((a,b)=>a+(+b||0),0);
+function draw(){
+  const ph=S.phase,busy=ph==="run"||ph==="pause",fixed=busy||ph==="done"||rolling;
+  if(busy)view="gioca";
+  document.body.classList.toggle("run",busy);
+  for(const b of $("nav").children){const v=b.dataset.v;b.setAttribute("aria-pressed",v===view);$("v-"+v).hidden=v!==view}
+  $("dock").hidden=view==="stanza"||view==="altro";
+  if(!rolling)$("let").textContent=S.letter||"?";
+  $("die").disabled=!(ph==="roll"||ph==="ready"&&!S.room);
+  $("die").setAttribute("aria-label",S.letter?"Lettera "+S.letter:"Tira il dado");
+  $("giro").innerHTML=[1,2,3].map(i=>`<i class="${i<=S.round?"on":""}"></i>`).join("")+"<span>Giro "+S.round+" di 3</span>";
+  const top=Math.max(...S.players.map(tot)),win=S.players.map((p,i)=>[p.n||"Giocatore "+(i+1),tot(p)]).filter(x=>x[1]===top&&top>0).map(x=>x[0]);
+  $("msg").textContent=rolling?"Il dado gira…":{roll:"Fogli pronti, numeri da 1 a 12.",ready:S.room?"Lettera "+S.letter+". Tre, due, uno e toccate Via! insieme.":"Si gioca con la "+S.letter+". Quando siete pronti, via!",run:"",pause:"",done:"Tempo scaduto! Leggete le risposte e segnate i punti."}[ph]+(ph==="done"&&S.round===3&&win.length?" In testa: "+win.join(", ")+".":"");
+  $("cats").innerHTML="";
+  S.cats.forEach((c,i)=>{const li=document.createElement("li"),b=document.createElement("b"),s=document.createElement("span");b.textContent=i+1;s.textContent=c;li.append(b,s);
+    if(fixed||S.room)s.style.gridColumn="2 / 4",s.style.paddingRight="12px";
+    else{const x=document.createElement("button");x.setAttribute("aria-label","Cambia: "+c);x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg>';x.onclick=()=>swap(i);li.append(x)}
+    $("cats").append(li)});
+  $("foot").textContent=S.room?"Stanza "+S.room:"Giocate su più telefoni? Apri Stanza.";$("foot").hidden=busy;
+  $("new").hidden=fixed||!!S.room;
+  $("go").textContent={roll:"Tira il dado",ready:"Via!",run:"Pausa",pause:"Riprendi",done:S.round===3?"Nuova partita":"Vai al giro "+(S.round+1)}[ph];
+  $("go").disabled=rolling;clock();
+  const a={roll:undo?"Annulla":"",ready:S.room?"":"Ritira",run:"",pause:"Fine giro",done:view==="punti"?"":"Punti"}[ph];
+  $("alt").hidden=!a||rolling;$("alt").textContent=a;
+  const lk=fixed||!!S.room;$("lockmsg").hidden=!S.room;
+  for(const k of["mode","dur"])for(const b of $(k).children){b.setAttribute("aria-pressed",b.dataset.v===String(S[k]));b.disabled=lk}
+  $("hard").checked=S.hard;$("hard").disabled=lk;$("snd").checked=S.snd;
+  $("mine").innerHTML="";S.mine.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c+" ×";b.setAttribute("aria-label","Togli "+c);b.onclick=()=>{S.mine.splice(i,1);draw()};$("mine").append(b)});
+  $("out").hidden=!!S.room;$("in").hidden=!S.room;
+  if(S.room){$("rc").textContent=S.room;$("chk").textContent="Tutti dovete vedere come prima categoria: «"+S.cats[0]+"»";$("rn").textContent="Partita "+((S.n/3|0)+1)+", giro "+(S.n%3+1);$("prev").disabled=!S.n||fixed;$("nxt").disabled=fixed}
+  save();
+}
+function swap(i){
+  const pool=MODES.find(m=>m[0]===S.mode)[2].flatMap((n,k)=>n?P["fca"[k]]:[]),rest=pool.filter(c=>!S.cats.includes(c)),free=rest.filter(c=>!S.seen.includes(c));
+  S.cats[i]=pick(free.length?free:rest);note();draw();
+}
+function totals(){
+  const top=Math.max(...S.players.map(tot));
+  [...$("pls").children].forEach((r,i)=>{const t=tot(S.players[i]);r.querySelector(".tot").textContent=t;r.classList.toggle("win",top>0&&t===top)});save();
+}
+function drawP(){
+  $("pls").innerHTML="";
+  S.players.forEach((p,i)=>{
+    const r=document.createElement("div");r.className="pl";
+    const n=document.createElement("input");n.id="n"+i;n.value=p.n;n.maxLength=20;n.placeholder="Nome "+(i+1);n.setAttribute("aria-label","Nome giocatore "+(i+1));n.oninput=()=>{p.n=n.value;save()};r.append(n);
+    p.p.forEach((v,k)=>{const e=document.createElement("input");e.type="number";e.inputMode="numeric";e.min=0;e.id="p"+i+"-"+k;e.value=v;e.setAttribute("aria-label","Punti giro "+(k+1)+", giocatore "+(i+1));e.oninput=()=>{p.p[k]=e.value;totals()};r.append(e)});
+    const t=document.createElement("span");t.className="tot";
+    const x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label","Togli giocatore "+(i+1));x.disabled=S.players.length<2;x.onclick=()=>{S.players.splice(i,1);drawP()};
+    r.append(t,x);$("pls").append(r)});
+  totals();
+}
+$("mode").innerHTML=MODES.map(m=>`<button data-v="${m[0]}">${m[1]}</button>`).join("");
+$("dur").innerHTML=[60,120,180].map(d=>`<button data-v="${d}">${d/60} min</button>`).join("");
+$("nav").onclick=e=>{const v=e.target.dataset.v;if(v&&!rolling){$("jmsg").textContent="";show(v)}};
+$("mode").onclick=e=>{const v=e.target.dataset.v;if(v){S.mode=v;deal();draw()}};
+$("dur").onclick=e=>{const v=+e.target.dataset.v;if(v){S.dur=S.left=v;draw()}};
+$("hard").onchange=e=>{S.hard=e.target.checked;save()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save()};
+$("new").onclick=()=>{deal();draw()};
+$("die").onclick=roll;
+$("go").onclick=()=>{
+  if(S.phase==="roll"){if(view!=="gioca")show("gioca");roll()}
+  else if(S.phase==="run"){S.left=Math.max(0,(S.end-Date.now())/1000);S.phase="pause";wake(false);draw()}
+  else if(S.phase==="done")next();else start();
+};
+$("alt").onclick=()=>{
+  if(S.phase==="roll"&&undo){S=JSON.parse(undo);undo=null;drawP();draw()}
+  else if(S.phase==="ready")roll();else if(S.phase==="pause")finish();else show("punti");
+};
+const say=t=>$("jmsg").textContent=t;
+$("mk").onclick=()=>{if(S.phase==="done")return say("Prima chiudi il giro in corso da Gioca.");enter((S.hard?HARD[S.mode]:S.mode)+S.dur/60+pick(ALF)+pick(ALF)+pick(ALF));say("");show("stanza")};
+$("join").onsubmit=e=>{e.preventDefault();
+  if(S.phase==="done")return say("Prima chiudi il giro in corso da Gioca.");
+  if(!enter($("jc").value.replace(/\s/g,"").toUpperCase()))return say("Codice non valido: controlla i 5 caratteri.");
+  $("jc").value="";$("jc").blur();say("");show("stanza")};
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(S.room);say("Codice copiato.")}catch(e){say("Copia non riuscita: leggi il codice a voce.")}};
+const jump=d=>{S.n+=d;S.round=S.n%3+1;S.letter="";S.phase="roll";S.left=S.dur;undo=null;deal();draw()};
+$("prev").onclick=()=>jump(-1);$("nxt").onclick=()=>jump(1);
+$("exit").onclick=()=>{S.room="";S.n=0;S.round=1;S.letter="";S.used=[];S.phase="roll";S.left=S.dur;undo=null;deal();say("Sei uscito dalla stanza.");draw()};
+$("addp").onclick=()=>{S.players.push({n:"",p:["","",""]});drawP();$("n"+(S.players.length-1)).focus()};
+$("addc").onsubmit=e=>{e.preventDefault();const v=$("newc").value.trim();if(v&&!S.mine.includes(v))S.mine.push(v);$("newc").value="";draw()};
+setInterval(()=>{
+  if(S.phase!=="run")return;
+  S.left=(S.end-Date.now())/1000;if(S.left<=0)return finish();
+  const s=Math.ceil(S.left);if(s!==last){last=s;if(s<=10)beep(s<=3?880:600,.12)}
+  clock();
+},200);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.phase==="run")wake(true)});
+function boot(d){
+  let o=d&&d.cats?d:null;
+  if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(o&&o.cats?.length)S={...S,...o};
+  if(S.room&&!room(S.room,0))S.room="";
+  if(S.cats.length!==12)deal();
+  drawP();draw();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body></html>
